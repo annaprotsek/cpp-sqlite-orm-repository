@@ -1,35 +1,35 @@
-# BuildORM — ЛР №8, варіант 19 (облік CI/CD: Проєкт → Збірка)
+# CI/CD Records with SQLite ORM (C++20, Repository pattern)
 
-Консольний застосунок C++20: SQLite + [sqlite_orm](https://github.com/fnc12/sqlite_orm), залежності через vcpkg (manifest), складання CMake.
+A console application that stores CI/CD data — **projects** and their **builds** — in SQLite using [sqlite_orm](https://github.com/fnc12/sqlite_orm). It demonstrates the Repository pattern, a DAO for the dependent entity, transactions, and a side-by-side comparison of the raw SQLite C API vs. an ORM.
 
-## Модель даних
+> Study project (university course). Continued in [cpp-ci-build-tracker](https://github.com/annaprotsek/cpp-ci-build-tracker).
+
+## Data model
+
 - `projects` (id PK, name UNIQUE, language, repository_url, owner)
 - `builds` (id PK, project_id FK → projects.id, build_number, branch, status, duration_sec CHECK ≥ 0, started_at, UNIQUE(project_id, build_number))
-- Зв'язок 1:N — один проєкт має багато збірок.
+- One-to-many: a project has many builds.
 
-## Структура
-| Файл | Призначення |
-|---|---|
-| `include/Project.h`, `Build.h` | моделі (звичайні структури C++) |
-| `include/Database.h`, `src/Database.cpp` | ORM-відображення, `sync_schema()`, початкові дані |
-| `include/IProjectRepository.h`, `ProjectRepository.*` | Repository (інтерфейс + реалізація на sqlite_orm) |
-| `include/BuildDao.h`, `src/BuildDao.cpp` | доступ до залежної сутності, запити (фільтр, сортування, агрегати, JOIN) |
-| `src/RawSqliteDemo.cpp` | порівняння: SQLite C API vs sqlite_orm |
-| `src/Scenarios.cpp` | демонстраційні сценарії, транзакції |
-| `src/main.cpp` | точка входу |
+## What it shows
 
-## Збирання (Windows, Visual Studio 2022/2026 або Build Tools)
-Потрібні: CMake ≥ 3.21, Ninja, vcpkg (за замовчуванням `C:\vcpkg`).
+- Schema mapping and `sync_schema()` with seed data
+- Repository interface + sqlite_orm implementation
+- Queries: filtering, sorting, aggregates, JOIN
+- Transactions
+- Raw SQLite C API vs. sqlite_orm comparison (`RawSqliteDemo.cpp`)
+
+## Tech stack
+
+C++20 · SQLite · sqlite_orm · CMake · vcpkg (manifest mode)
+
+## Build (Windows)
+
+Requires CMake ≥ 3.21, Ninja and vcpkg (default path `C:\vcpkg`).
 
 ```powershell
-cmake --preset default          # vcpkg сам встановить sqlite3 та sqlite-orm
+cmake --preset default
 cmake --build build
 .\build\BuildORM.exe
 ```
 
-Якщо vcpkg встановлено в інше місце — змініть `CMAKE_TOOLCHAIN_FILE` у `CMakePresets.json`
-(або створіть `CMakeUserPresets.json`). Для запуску з консолі виконуйте команди в
-«x64 Native Tools Command Prompt / Developer PowerShell for VS».
-
-## Повторні запуски
-Файл `build_orm.db` видаляється та створюється заново при кожному запуску — дані не накопичуються.
+The database file `build_orm.db` is recreated on every run.
